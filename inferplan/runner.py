@@ -290,7 +290,7 @@ LOG_PATTERNS = {
     "dtype_cast": re.compile(r"Casting torch\.(\w+) to torch\.(\w+)"),
     "model_load_s": re.compile(r"Model loading took [\d.]+ GiB memory and ([\d.]+) seconds"),
     "compile_s": re.compile(r"torch\.compile took ([\d.]+) s in total"),
-    "kv_cache_gib": re.compile(r"GPU KV cache size: ([\d,]+) tokens"),
+    "kv_cache_tokens": re.compile(r"GPU KV cache size: ([\d,]+) tokens"),
 }
 
 # Crash taxonomy: a failure is an observation, so it needs a label the cost
@@ -732,7 +732,7 @@ def main():
                     help="checkpoint to sweep; applies to every configuration "
                          "in the sweep (default: %(default)s)")
     ap.add_argument("--url", default="http://localhost:8000")
-    ap.add_argument("--bench", default="bench.py")
+    ap.add_argument("--bench", default=str(Path(__file__).with_name("bench.py")))
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--slo-ms", type=float, default=2000)
     ap.add_argument("--gpu-cost-per-hour", type=float, default=0.35)
@@ -833,6 +833,19 @@ def main():
     # --max-tokens and --shared-prefix-tokens were accepted on the command line
     # and silently ignored - which is how a plan made for 500 output tokens came
     # to be "verified" by a sweep that measured 128.
+    # Some sweeps vary the checkpoint themselves - `quant` pairs each weight
+    # format with a checkpoint built for it, so stamping one model over all of
+    # them would hand an AWQ configuration a non-AWQ checkpoint. Detect that by
+    # asking the configurations rather than by hard-coding a sweep name, so a
+    # future sweep that varies the model is covered without further edits.
+    if args.model != Config.model:
+        sweep_models = sorted({c.model for c in configs})
+        if len(sweep_models) > 1:
+            ap.error(
+                f"--model cannot be combined with --sweep {args.sweep}: that "
+                f"sweep varies the checkpoint itself ({', '.join(sweep_models)}). "
+                "Drop --model, or sweep one checkpoint at a time.")
+
     if (args.model != Config.model
             or args.max_tokens
             or args.shared_prefix_tokens is not None):
@@ -1037,7 +1050,7 @@ def main():
         if row["server_facts"]:
             interesting = {k: v for k, v in row["server_facts"].items()
                            if k in ("attention_backend", "sampler_fallback",
-                                    "autotune_disabled", "kv_cache_gib",
+                                    "autotune_disabled", "kv_cache_tokens",
                                     "compile_s")}
             if interesting:
                 log(f"  server chose: {interesting}")

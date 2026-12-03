@@ -206,12 +206,17 @@ Useful flags:
 --vllm-bin vllm                      # if your binary is elsewhere
 ```
 
-Sweeping a larger model is the same command with `--model`:
+Sweeping a different checkpoint is the same command with `--model`:
 
 ```bash
 inferplan sweep --sweep knee --model Qwen/Qwen2.5-7B-Instruct \
                 --max-model-len 2048 --reference-every 4
 ```
+
+`--model` applies to every configuration in the sweep, so it is refused for
+the `quant` sweep, which pairs each weight format with a checkpoint built for
+it — stamping one model over all of them would hand an AWQ configuration a
+non-AWQ checkpoint. Sweep one checkpoint at a time instead.
 
 To reproduce one specific plan's workload rather than the sweep's defaults,
 override both the completion length and the shared prefix — these apply to
