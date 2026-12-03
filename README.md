@@ -6,6 +6,7 @@ by measuring a few settings on your own GPU and working out the rest.**
 [![PyPI](https://img.shields.io/pypi/v/inferplan)](https://pypi.org/project/inferplan/)
 [![Python](https://img.shields.io/pypi/pyversions/inferplan)](https://pypi.org/project/inferplan/)
 [![License](https://img.shields.io/pypi/l/inferplan)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770350.svg)](https://doi.org/10.5281/zenodo.24770350)
 
 ```bash
 pip install inferplan

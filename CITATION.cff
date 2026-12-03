@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use InferPlan, please cite it."
+title: "InferPlan"
+type: software
+authors:
+  - family-names: "Bin Aqeel"
+    given-names: "Muslim"
+    affiliation: "National University of Computer and Emerging Sciences (FAST), Karachi"
+    email: "muslimarain321@gmail.com"
+version: 0.1.0a6
+license: MIT
+repository-code: "https://github.com/MuslimAqeel311/inferplan"
+url: "https://pypi.org/project/inferplan/"
+# Concept DOI: resolves to the newest release, so it stays correct after every
+# future version. Take it from the Zenodo record under "Cite all versions?",
+# NOT the one beside "Version" - that one pins 0.1.0a6 forever.
+doi: "10.5281/zenodo.24770350"
+abstract: "Picks the cheapest vLLM serving configuration that meets a latency limit, by measuring a few configurations on your own GPU and pricing the rest, under a reference control that reports whether the measuring platform stayed still."
+keywords:
+  - large language models
+  - inference serving
+  - vllm
+  - gpu
+  - performance modeling
+  - benchmarking methodology
+  - cost optimization
