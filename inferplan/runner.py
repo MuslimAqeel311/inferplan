@@ -728,8 +728,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sweep", default="smoke", choices=sorted(SWEEPS),
                     help="which configuration set to run")
+    ap.add_argument("--model", default=Config.model, metavar="REPO_ID",
+                    help="checkpoint to sweep; applies to every configuration "
+                         "in the sweep (default: %(default)s)")
     ap.add_argument("--url", default="http://localhost:8000")
-    ap.add_argument("--bench", default=str(Path(__file__).with_name("bench.py")))
+    ap.add_argument("--bench", default="bench.py")
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--slo-ms", type=float, default=2000)
     ap.add_argument("--gpu-cost-per-hour", type=float, default=0.35)
@@ -822,18 +825,28 @@ def main():
             unique.append(c)
     configs = unique
 
-    done = load_done(Path(args.ledger)) if args.resume else set()
-    todo = [c for c in configs if c.label() not in done]
-    # Workload overrides apply to whatever sweep was selected, because the
-    # point of them is to reproduce a specific plan's workload.
-    if args.max_tokens or args.shared_prefix_tokens is not None:
+    # Overrides apply to whatever sweep was selected, because the point of them
+    # is to reproduce one specific plan's workload on one specific checkpoint.
+    #
+    # This block MUST run before `todo` is built. An earlier version rebuilt
+    # `configs` here and then iterated the stale `todo` a few lines below, so
+    # --max-tokens and --shared-prefix-tokens were accepted on the command line
+    # and silently ignored - which is how a plan made for 500 output tokens came
+    # to be "verified" by a sweep that measured 128.
+    if (args.model != Config.model
+            or args.max_tokens
+            or args.shared_prefix_tokens is not None):
         configs = [replace(
             c,
+            model=args.model,
             max_tokens=args.max_tokens or c.max_tokens,
             shared_prefix_tokens=(c.shared_prefix_tokens
                                   if args.shared_prefix_tokens is None
                                   else args.shared_prefix_tokens),
         ) for c in configs]
+
+    done = load_done(Path(args.ledger)) if args.resume else set()
+    todo = [c for c in configs if c.label() not in done]
 
     if args.limit:
         todo = todo[:args.limit]

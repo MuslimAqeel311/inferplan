@@ -33,7 +33,6 @@ traffic needs, the cost per 1000 requests, and the command to check it.
 - [Command reference](#command-reference)
 - [Troubleshooting](#troubleshooting)
 - [Developing and contributing](#developing-and-contributing)
-- [Citing this work](#citing-this-work)
 
 ---
 
@@ -198,13 +197,29 @@ it did not, rest the machine and run it again rather than using the numbers.**
 Useful flags:
 
 ```bash
---model Qwen/Qwen2.5-0.5B-Instruct   # which checkpoint (default is small)
+--model Qwen/Qwen2.5-7B-Instruct     # which checkpoint to sweep
 --repeat 3                           # passes per configuration
 --reference-every 4                  # re-measure the reference every N configs
 --reference-tolerance-pct 5          # reject the sweep above this dispersion
 --reference-rest-seconds 900         # cool-down before a reference reading
 --max-model-len 2048                 # reserved context
 --vllm-bin vllm                      # if your binary is elsewhere
+```
+
+Sweeping a larger model is the same command with `--model`:
+
+```bash
+inferplan sweep --sweep knee --model Qwen/Qwen2.5-7B-Instruct \
+                --max-model-len 2048 --reference-every 4
+```
+
+To reproduce one specific plan's workload rather than the sweep's defaults,
+override both the completion length and the shared prefix — these apply to
+every configuration in the sweep:
+
+```bash
+inferplan sweep --slots 32 --max-tokens 500 --shared-prefix-tokens 409 \
+                --reference-every 1 --repeat 3
 ```
 
 ### Step 2 — learn (no GPU needed)
@@ -752,26 +767,6 @@ git push origin :refs/tags/v0.1.0a5
 
 A version that has been published to PyPI can never be replaced — bump to the
 next one instead.
-
----
-
-## Citing this work
-
-If this tool or its measurements are useful in your research, please cite the
-accompanying article:
-
-```bibtex
-@article{binaqeel2026inferplan,
-  title   = {Repeatability is not accuracy: drift-controlled measurement and
-             cost modelling for large language model serving configuration},
-  author  = {Bin Aqeel, Muslim},
-  journal = {Manuscript under review},
-  year    = {2026}
-}
-```
-
-The measurement records behind every table above, the figure-generation scripts,
-and the baseline evaluation are in this repository.
 
 ---
 

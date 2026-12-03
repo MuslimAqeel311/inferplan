@@ -551,6 +551,7 @@ Stated here rather than left for a reader to notice.
 | **No strong baseline** | nearest neighbour and log-linear only. vLLM defaults, Bayesian optimisation and Vidur are unrun. |
 | **Hosted data provenance** | the primary record files for C1, C2, K1, K2 and K3 did not survive the free-tier session restarts; what remains is the complete console transcript of each session. Platform L records are intact. |
 | **Unpinned versions** | model revisions were not pinned, the Alpaca subset was unseeded, and vLLM versions were recorded only for L (0.33.0) and K2 (0.34.0). |
+| **Larger-model runs are hand-run** | at the time these were collected `inferplan sweep` had no `--model` flag and always swept the 0.5B default, which is why C2, K2 and K3 are `direct` rather than `controlled`. The flag exists from 0.1.0a5, so those three can now be re-measured under the reference control. |
 
 ---
 
